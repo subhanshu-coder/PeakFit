@@ -40,6 +40,24 @@ router.post('/', asyncHandler(async (req, res) => {
   res.status(201).json({ log: fromRow(data) })
 }))
 
+router.patch('/:logId', asyncHandler(async (req, res) => {
+  const { day, entries } = req.body ?? {}
+  if (typeof day !== 'string' || !LOG_DAYS.includes(day.trim()) || !Array.isArray(entries) || !validEntries(entries)) {
+    return res.status(400).json({ error: 'Provide a day and valid exercise entries with sets, reps and weight' })
+  }
+
+  const { data, error } = await req.supabase
+    .from('workout_logs')
+    .update({ day: day.trim(), entries })
+    .eq('id', req.params.logId)
+    .eq('user_id', req.userId)
+    .select('id,user_id,day,entries,performed_at')
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return res.status(404).json({ error: 'Workout log not found' })
+  res.json({ log: fromRow(data) })
+}))
+
 router.get('/', asyncHandler(async (req, res) => {
   const { data, error } = await req.supabase
     .from('workout_logs')
