@@ -39,6 +39,7 @@ export default function App() {
 
   const params = new URLSearchParams(window.location.search)
   const isOAuthCallback = params.has('code') || params.has('error') || params.has('error_description')
+  const isPasswordRecovery = params.get('type') === 'recovery'
 
   return (
     <div className="min-h-screen bg-ink text-bone">
@@ -48,7 +49,7 @@ export default function App() {
       <main id="main-content" tabIndex={-1} className={user ? 'app-main' : undefined}>
       <Suspense fallback={<div role="status" aria-live="polite" className="route-loading"><span className="status-dot" /> PREPARING YOUR TRAINING SPACE</div>}>
       <Routes>
-        <Route path="/" element={isOAuthCallback ? <AuthCallback /> : user ? <Navigate to="/dashboard" replace /> : <Landing />} />
+        <Route path="/" element={isPasswordRecovery ? <ResetPassword /> : isOAuthCallback ? <AuthCallback /> : user ? <Navigate to="/dashboard" replace /> : <Landing />} />
         <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
         <Route path="/signup" element={user ? <Navigate to="/dashboard" replace /> : <Signup />} />
         <Route path="/forgot-password" element={user ? <Navigate to="/dashboard" replace /> : <ForgotPassword />} />
