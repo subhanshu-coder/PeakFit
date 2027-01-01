@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
+import { supabase } from '@/lib/supabase'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -16,6 +17,31 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [resendingConfirmation, setResendingConfirmation] = useState(false)
+  const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null)
+
+  async function resendConfirmation() {
+    setError(null)
+    setConfirmationNotice(null)
+    if (!email.trim()) {
+      setError('Enter your email above first.')
+      return
+    }
+    setResendingConfirmation(true)
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim().toLowerCase(),
+        options: { emailRedirectTo: window.location.origin },
+      })
+      if (resendError) throw resendError
+      setConfirmationNotice('If this account is waiting for confirmation, Supabase will send a new link. Check your inbox and spam folder.')
+    } catch (resendError) {
+      setError(resendError instanceof Error ? resendError.message : 'Could not request a confirmation email. Please try again.')
+    } finally {
+      setResendingConfirmation(false)
+    }
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -76,6 +102,7 @@ export default function Login() {
             />
             <div className="-mt-1 flex justify-end"><Link to="/forgot-password" className="text-xs text-volt hover:underline focus-visible:underline">Forgot password?</Link></div>
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+            {confirmationNotice && <p role="status" className="text-sm text-volt">{confirmationNotice}</p>}
             <Button type="submit" disabled={loading} aria-busy={loading} className="mt-2 w-full">
               {loading ? 'Logging in…' : 'Log In'}
             </Button>
@@ -87,6 +114,12 @@ export default function Login() {
           <Link to="/signup" className="text-volt hover:underline">
             Create an account
           </Link>
+        </p>
+        <p className="mt-3 text-center text-sm text-muted">
+          Didn’t get the confirmation email?{' '}
+          <button type="button" onClick={resendConfirmation} disabled={resendingConfirmation} className="text-volt hover:underline disabled:opacity-50">
+            {resendingConfirmation ? 'Sending…' : 'Resend confirmation'}
+          </button>
         </p>
       </motion.div>
     </div>
