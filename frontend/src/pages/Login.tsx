@@ -74,6 +74,7 @@ export default function Login() {
               onChange={(e) => { setError(null); setPassword(e.target.value) }}
               required
             />
+            <div className="-mt-1 flex justify-end"><Link to="/forgot-password" className="text-xs text-volt hover:underline focus-visible:underline">Forgot password?</Link></div>
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             <Button type="submit" disabled={loading} aria-busy={loading} className="mt-2 w-full">
               {loading ? 'Logging in…' : 'Log In'}
