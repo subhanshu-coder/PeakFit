@@ -26,10 +26,17 @@ router.post('/register', asyncHandler(async (req, res) => {
     return res.status(400).json({ error: 'Password must be at least 8 characters' })
   }
 
+  const requestOrigin = req.get('origin')
+  const configuredOrigin = (process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim()
+  const emailRedirectTo = new URL('/', requestOrigin || configuredOrigin).toString()
+
   const { data, error } = await createPublicClient().auth.signUp({
     email: email.trim().toLowerCase(),
     password,
-    options: { data: { full_name: name.trim() } },
+    options: {
+      data: { full_name: name.trim() },
+      emailRedirectTo,
+    },
   })
   if (error) return res.status(error.status || 400).json({ error: error.message })
 
