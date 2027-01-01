@@ -28,7 +28,9 @@ router.post('/register', asyncHandler(async (req, res) => {
 
   const requestOrigin = req.get('origin')
   const configuredOrigin = (process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim()
-  const emailRedirectTo = new URL('/', requestOrigin || configuredOrigin).toString()
+  const redirectOrigin = requestOrigin || configuredOrigin
+  const redirectPath = redirectOrigin === 'https://subhanshu-coder.github.io' ? '/PeakFit/' : '/'
+  const emailRedirectTo = new URL(redirectPath, redirectOrigin).toString()
 
   const { data, error } = await createPublicClient().auth.signUp({
     email: email.trim().toLowerCase(),
