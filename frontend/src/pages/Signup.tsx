@@ -29,7 +29,7 @@ export default function Signup() {
         setSession(data.token, data.user, data.refreshToken)
         navigate('/dashboard')
       } else {
-        setNotice('Check your email to confirm your account, then log in to start training.')
+        setNotice('If email confirmation is enabled, Supabase will send a confirmation link. Check your inbox and spam folder. You can request another link from the login page.')
       }
     } catch (err: any) {
       setError(err?.response?.data?.error || 'Something went wrong')
