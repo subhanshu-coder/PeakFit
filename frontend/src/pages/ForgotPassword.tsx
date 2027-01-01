@@ -19,7 +19,7 @@ export default function ForgotPassword() {
     setLoading(true)
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-        redirectTo: new URL('/reset-password', window.location.origin).toString(),
+        redirectTo: new URL('/?type=recovery', window.location.origin).toString(),
       })
       if (resetError) throw resetError
       setMessage('If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.')
