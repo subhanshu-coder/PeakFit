@@ -32,7 +32,7 @@ export default function Login() {
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
         email: email.trim().toLowerCase(),
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).toString() },
       })
       if (resendError) throw resendError
       setConfirmationNotice('If this account is waiting for confirmation, Supabase will send a new link. Check your inbox and spam folder.')
