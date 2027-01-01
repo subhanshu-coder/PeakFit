@@ -7,6 +7,8 @@
     { "source": "/auth/callback", "destination": "/index.html" },
     { "source": "/login", "destination": "/index.html" },
     { "source": "/signup", "destination": "/index.html" },
+    { "source": "/forgot-password", "destination": "/index.html" },
+    { "source": "/reset-password", "destination": "/index.html" },
     { "source": "/dashboard", "destination": "/index.html" },
     { "source": "/split-builder", "destination": "/index.html" },
     { "source": "/exercises", "destination": "/index.html" },
